@@ -46,7 +46,7 @@ spec:
             - { name: docker, mountPath: /var/lib/docker }
       containers:
         - name: runner
-          image: code.forgejo.org/forgejo/runner:13.2.2
+          image: code.forgejo.org/forgejo/runner:13.3.0
           command: [bash, -c]
           args:
             - |
