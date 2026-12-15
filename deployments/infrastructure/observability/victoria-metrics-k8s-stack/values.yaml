@@ -225,6 +225,18 @@ prometheus-node-exporter:
   defaultArgs:
     - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/kubelet/.+|var/lib/longhorn)($|/)
     - --collector.filesystem.fs-types-exclude=^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs|erofs)$
+  vmScrape:
+    spec:
+      endpoints:
+        - port: metrics
+          metricRelabelConfigs:
+            - action: drop
+              source_labels: [mountpoint]
+              regex: "/var/lib/kubelet/pods.+"
+            # instance names the node; a pod label starts a new series on every rollout, and VictoriaMetrics'
+            # increase() counts a new series' first value (the counter since boot) as growth: false OOM-kill alerts.
+            - action: labeldrop
+              regex: pod
 
 kube-state-metrics:
   metricLabelsAllowlist:
