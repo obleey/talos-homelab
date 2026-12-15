@@ -220,8 +220,11 @@ prometheus-node-exporter:
         - action: replace
           sourceLabels: [__meta_kubernetes_endpoint_node_name]
           targetLabel: instance
-  extraArgs:
+  # Chart 6.x passes these flags itself; overriding defaultArgs (not extraArgs) avoids a repeated flag, which
+  # node-exporter 1.13 refuses to start with.
+  defaultArgs:
     - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/kubelet/.+|var/lib/longhorn)($|/)
+    - --collector.filesystem.fs-types-exclude=^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs|erofs)$
 
 kube-state-metrics:
   metricLabelsAllowlist:
