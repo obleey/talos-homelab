@@ -1,0 +1,45 @@
+# OmegaCD on the TrueNAS VM (10.0.0.182), behind Traefik: OmegaCD's real-world run, a proxy on another machine
+# (obleey/omegacd#62, Q410). Remove with the VM.
+apiVersion: v1
+kind: Service
+metadata:
+  name: omega2
+  namespace: traefik
+spec:
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: omega2
+  namespace: traefik
+  labels:
+    kubernetes.io/service-name: omega2
+addressType: IPv4
+ports:
+  - name: http
+    port: 8080
+    protocol: TCP
+endpoints:
+  - addresses:
+      - 10.0.0.182
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: omega2
+  namespace: traefik
+spec:
+  parentRefs:
+    - name: traefik-gateway
+      namespace: traefik
+      sectionName: websecure
+  hostnames:
+    - "omega2.talos-cluster.local.obleey.com"
+  rules:
+    - backendRefs:
+        - name: omega2
+          port: 8080
