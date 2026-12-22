@@ -1,4 +1,11 @@
 managementURL: https://netbird.obleey.com
+# The pod webhook defaults to every namespace with failurePolicy Fail, so a down operator
+# (single replica) blocks pod creation cluster-wide. Only the routing peer needs it.
+webhook:
+  namespaceSelectors:
+    - key: kubernetes.io/metadata.name
+      operator: In
+      values: [netbird]
 # no Reloader here: the chart can't annotate its Deployment; after rotating NB_API_KEY, restart netbird-operator by hand
 netbirdAPI:
   keyFromSecret:
