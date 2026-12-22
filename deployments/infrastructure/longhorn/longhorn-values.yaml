@@ -5,6 +5,9 @@ defaultSettings:
   defaultReplicaCount: 2
   storageMinimalAvailablePercentage: 10
   nodeDownPodDeletionPolicy: delete-both-statefulset-and-deployment-pod
+  # Move volume engines to the new engine image after a Longhorn upgrade,
+  # so old instance managers get cleaned up.
+  concurrentAutomaticEngineUpgradePerNodeLimit: 1
 
 persistence:
   defaultClass: true
