@@ -7,7 +7,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/dan-online/autopulse
-          tag: latest-sqlite@sha256:6d6713a6220a4488aedd66f20c11e5884d85178606175bee16f41cafc5203335
+          tag: latest-sqlite@sha256:9b7d1cce7084cd5cacc0d647f17b1ae578ae52b014e795dedc5bb5cc61a8717b
         env:
           AUTOPULSE__AUTH__USERNAME:
             valueFrom:
