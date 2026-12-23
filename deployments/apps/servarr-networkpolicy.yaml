@@ -1,0 +1,45 @@
+# servarr: the apps talk to each other freely; from outside the namespace only Traefik, monitoring and
+# the nodes (Plex and Jellyfin run with hostNetwork) may connect, plus torrent peers to qBittorrent.
+# qBittorrent, the one app talking to strangers all day, may only reach the namespace, DNS and the
+# internet: not the rest of the cluster, the nodes or the LAN.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ingress
+  namespace: servarr
+spec:
+  endpointSelector: {}
+  ingress:
+    - fromEndpoints:
+        - matchLabels: { k8s:io.kubernetes.pod.namespace: servarr }
+        - matchLabels: { k8s:io.kubernetes.pod.namespace: traefik }
+        - matchLabels: { k8s:io.kubernetes.pod.namespace: monitoring }
+    - fromEntities: [host, remote-node]
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: qbittorrent
+  namespace: servarr
+spec:
+  endpointSelector:
+    matchLabels: { app.kubernetes.io/name: qbittorrent }
+  ingress:
+    - fromEntities: [world]
+      toPorts:
+        - ports:
+            - { port: "30881", protocol: TCP }
+            - { port: "30881", protocol: UDP }
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: ANY }
+    - toEndpoints:
+        - matchLabels: { k8s:io.kubernetes.pod.namespace: servarr }
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16]
