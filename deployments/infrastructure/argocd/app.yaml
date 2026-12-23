@@ -24,6 +24,12 @@ spec:
     server: https://kubernetes.default.svc
     namespace: argocd
   syncPolicy:
+    # Pods here pass PodSecurity "restricted"; Talos enforces only "baseline" by default
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: restricted
+    syncOptions:
+      - CreateNamespace=true # only to apply managedNamespaceMetadata; the namespace pre-exists
     automated:
       prune: true
       selfHeal: true

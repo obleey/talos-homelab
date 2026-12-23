@@ -24,6 +24,10 @@ spec:
     server: https://kubernetes.default.svc
     namespace: cert-manager
   syncPolicy:
+    # Pods here pass PodSecurity "restricted"; Talos enforces only "baseline" by default
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: restricted
     automated:
       prune: true
       selfHeal: true
