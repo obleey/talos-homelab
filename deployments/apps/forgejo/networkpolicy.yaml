@@ -1,0 +1,42 @@
+# Forgejo: only Traefik, the homepage widget, monitoring and Forgejo's own pods may connect in.
+# The runners run CI jobs in privileged Docker-in-Docker, so they also get an egress allowlist:
+# Forgejo, Traefik (git.talos-cluster.local.obleey.com), DNS and the internet, but not the rest of
+# the cluster, the nodes or the LAN.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ingress
+  namespace: forgejo
+spec:
+  endpointSelector: {}
+  ingress:
+    - fromEndpoints:
+        - matchLabels: { k8s:io.kubernetes.pod.namespace: forgejo }
+        - matchLabels: { k8s:io.kubernetes.pod.namespace: traefik }
+        - matchLabels: { k8s:io.kubernetes.pod.namespace: monitoring }
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: servarr
+            app.kubernetes.io/name: homepage
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: runners-egress
+  namespace: forgejo
+spec:
+  endpointSelector:
+    matchLabels: { app.kubernetes.io/name: forgejo-runner }
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - { port: "53", protocol: ANY }
+    - toEndpoints:
+        - matchLabels: { k8s:io.kubernetes.pod.namespace: forgejo }
+        - matchLabels: { k8s:io.kubernetes.pod.namespace: traefik }
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16]
